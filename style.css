@@ -1,9 +1,10 @@
 /*
 Theme Name: Proto-theme
-Theme URI:
+Theme URI: https://github.com/GustavoGomez092/proto-blocks-theme
+Update URI: https://github.com/GustavoGomez092/proto-blocks-theme
 Author:
 Author URI:
-Description: A batteries-included block-theme starter for Proto-Blocks development.
+Description: A batteries-included parent block theme for Proto-Blocks development. Build sites in a child theme; this theme updates itself from GitHub.
 Requires at least: 6.9
 Tested up to: 6.9
 Requires PHP: 8.0

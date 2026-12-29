@@ -15,7 +15,7 @@
 
 defined('ABSPATH') || exit;
 
-require_once get_stylesheet_directory() . '/inc/class-tgm-plugin-activation.php';
+require_once get_template_directory() . '/inc/class-tgm-plugin-activation.php';
 
 defined('PROTO_PROTOBLOCKS_RELEASE_TRANSIENT') || define('PROTO_PROTOBLOCKS_RELEASE_TRANSIENT', 'proto_protoblocks_release');
 defined('PROTO_PROTOBLOCKS_RELEASE_API') || define('PROTO_PROTOBLOCKS_RELEASE_API', 'https://api.github.com/repos/GustavoGomez092/Proto-Blocks/releases/latest');
@@ -364,6 +364,9 @@ function proto_register_required_plugins() {
             'required' => false, // suggested; can be deactivated while developing
         ],
     ];
+
+    /** Filter the plugins Proto-theme asks for (TGMPA plugin arrays). */
+    $plugins = (array) apply_filters('proto_required_plugins', $plugins);
 
     $config = [
         'id'           => 'proto-theme',

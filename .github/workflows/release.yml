@@ -30,6 +30,9 @@ jobs:
       - name: Test version logic
         run: node --test .github/scripts/*.test.mjs
 
+      - name: Test theme updater
+        run: php tests/php/updater-test.php
+
       - name: Determine version bump
         id: bump
         run: |
@@ -126,4 +129,28 @@ jobs:
             "$ZIP" \
             --repo "$GITHUB_REPOSITORY" \
             --title "v${NEW}" \
+            --latest \
             --generate-notes
+
+      # The starter child theme goes on its own rolling, non-semver release.
+      # Never attach it to vX.Y.Z: the site builder installs the first .zip it
+      # finds there. --latest=false keeps /releases/latest on the parent.
+      - name: Publish starter child theme
+        if: steps.bump.outputs.release == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # Copied rather than `git archive`d, which would apply the child's own
+          # export-ignore rules and drop its workflows and README.
+          cp -R child-theme dist/proto-theme-child
+          ( cd dist && zip -rq proto-theme-child.zip proto-theme-child )
+          gh release view child-theme --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
+            || gh release create child-theme \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$(git rev-parse HEAD)" \
+              --title "Starter child theme" \
+              --latest=false \
+              --notes "Current starter child theme. Install it next to the parent theme, which updates itself. See its README.md."
+          gh release upload child-theme dist/proto-theme-child.zip \
+            --repo "$GITHUB_REPOSITORY" --clobber

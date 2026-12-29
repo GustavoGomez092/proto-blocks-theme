@@ -2,7 +2,35 @@
 
 A batteries-included WordPress block-theme starter built for [Proto-Blocks](https://github.com/GustavoGomez092/Proto-Blocks) development. It ships with a clean, brand-free foundation: neutral Tailwind tokens, vendored animation libraries (GSAP, SplitText, Lottie, Lenis), a builder-canvas page editor, and CI deploy workflows for WP Engine.
 
-Proto-theme is designed to be forked once per project. Swap the colors in `tailwind-theme.css`, drop your blocks into `proto-blocks/`, replace the intro animation and favicon, wire up the deploy workflows, and you have a production-ready block theme.
+Proto-theme is a **parent theme**. Each site gets a small child theme with its own blocks, tokens and templates, and the parent updates itself from GitHub. Do not clone or edit this theme per project.
+
+---
+
+## Starting a Site
+
+1. Install `proto-theme-<version>.zip` from the [latest release](https://github.com/GustavoGomez092/proto-blocks-theme/releases/latest).
+2. Install the starter child, [`proto-theme-child.zip`](https://github.com/GustavoGomez092/proto-blocks-theme/releases/download/child-theme/proto-theme-child.zip), rename its folder to the client slug, and activate it.
+3. Turn on auto-updates for Proto-theme in Appearance > Themes.
+
+The starter's source is [`child-theme/`](child-theme/); its [README](child-theme/README.md) lists what goes where. Wherever this document says to edit or replace a theme file, do it in the child theme, at the same path.
+
+## Theme Updates
+
+New `vX.Y.Z` releases of this repository appear as normal WordPress theme updates: Dashboard > Updates, Appearance > Themes, the auto-update toggle and `wp theme update proto-theme`. Code: `inc/proto-updater.php`.
+
+- The release lookup is cached for 12 hours (1 hour after a failure). **Check again** on Dashboard > Updates asks GitHub immediately.
+- The zip must match the sha256 digest GitHub publishes for it, or nothing is installed.
+- An update replaces the whole `proto-theme` folder, so updates are **off** when that would destroy work: no child theme is active, the folder is a git checkout, or it is a renamed or forked copy.
+- `add_filter('proto_theme_updates_enabled', '__return_false')` turns updates off for a site.
+
+### Moving an existing fork to a child theme
+
+Forks keep working as they are and never receive these updates. To convert one, on a copy of the site first:
+
+1. Find the Proto-theme version it was cloned from and diff the fork against that tag.
+2. In the fork, delete every file that is unchanged from that tag, plus everything in `inc/` and `scripts/` that the site did not deliberately change. Reduce `functions.php` and `style.css` to the site's own additions.
+3. Add `Template: proto-theme` and `Update URI: false` to its `style.css`. **Keep the folder name**, so menus, template edits and theme settings stay attached.
+4. Install the parent as `proto-theme`. If the fork's own folder is already called `proto-theme` it has to be renamed, and those database records moved with it.
 
 ---
 
@@ -436,7 +464,7 @@ The intro overlay plays once per browser session and fades out before the page i
 
 To swap the animation, replace `assets/lottie/intro.json` with your own Lottie file. The overlay dimensions are controlled by `.proto-intro__lottie` in `style.css` (default: 200×200 px).
 
-To disable the intro entirely, remove the `wp_body_open` hook and the `wp_head` script in `functions.php` (the two blocks near the bottom of the file).
+To disable the intro entirely, add `add_filter('proto_intro_enabled', '__return_false');` to the child theme's `functions.php`.
 
 ### Favicon
 
@@ -471,19 +499,26 @@ The next visit to the install screen will re-query the API and cache the new rel
 'sha256'  => '<64 hex characters>',
 ```
 
-**Pinning a specific version** — to freeze the theme to a particular Proto-Blocks release (useful for stability on production), replace the `source` value in `proto_register_required_plugins()` with a direct, version-pinned URL:
+**Pinning a specific version** — to freeze the theme to a particular Proto-Blocks release (useful for stability on production), override its `source` from the child theme with a direct, version-pinned URL:
 
 ```php
-'source' => 'https://github.com/GustavoGomez092/Proto-Blocks/releases/download/v2.3.1/proto-blocks-2.3.1.zip',
+add_filter('proto_required_plugins', function ($plugins) {
+    foreach ($plugins as &$plugin) {
+        if ($plugin['slug'] === 'proto-blocks') {
+            $plugin['source'] = 'https://github.com/GustavoGomez092/Proto-Blocks/releases/download/v2.3.1/proto-blocks-2.3.1.zip';
+        }
+    }
+    return $plugins;
+});
 ```
 
-With a hard-coded URL the `proto_protoblocks_zip_url()` resolver is bypassed entirely for that entry. Remove this pinning and restore `proto_protoblocks_zip_url()` to resume auto-resolution.
+With a hard-coded URL the `proto_protoblocks_zip_url()` resolver is bypassed entirely for that entry. Remove the filter to resume auto-resolution.
 
 ---
 
 ## Deploy Workflows (WP Engine)
 
-Proto-theme ships two GitHub Actions workflows in `.github/workflows/`:
+The starter child theme ships two GitHub Actions workflows in `child-theme/.github/workflows/`, which run once the child is its own repository. They deploy the child only; install the parent on the server once and let it update itself. (The copies in this repository's own `.github/workflows/` are placeholders for existing forks.)
 
 - `deploy-wpengine-development.yml` — triggers on every push to the `development` branch.
 - `deploy-wpengine-production.yml` — **manual only** (`workflow_dispatch`); never auto-deploys to production.
@@ -505,6 +540,8 @@ Both workflows deploy from a `git archive` of the commit rather than from the ra
    ```yaml
    WPE_ENV: YOUR_PROD_INSTALL_NAME
    ```
+
+   Also set `REMOTE_PATH` in both files to the child theme's folder.
 
    The install name is the short identifier for your WP Engine environment (the subdomain part of `*.wpengine.com`).
 

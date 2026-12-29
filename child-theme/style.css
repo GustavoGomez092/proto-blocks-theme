@@ -1,0 +1,15 @@
+/*
+Theme Name: Proto-theme Child
+Template: proto-theme
+Description: Site theme built on Proto-theme. All site work lives here; the parent updates itself from GitHub.
+Update URI: false
+Requires at least: 6.9
+Requires PHP: 8.0
+Version: 1.0.0
+License: GNU General Public License v2 or later
+License URI: http://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: proto-theme-child
+Tags: block-theme, full-site-editing, proto-blocks
+*/
+
+/* Loaded after the parent's style.css, on the front end and in the editor. */

@@ -110,7 +110,7 @@ function proto_jsonld_enqueue_editor(): void
         return;
     }
 
-    $js = get_stylesheet_directory() . '/assets/editor/proto-yoast-jsonld.js';
+    $js = get_theme_file_path('assets/editor/proto-yoast-jsonld.js');
     if (!file_exists($js)) {
         return;
     }
@@ -149,7 +149,7 @@ function proto_jsonld_enqueue_editor(): void
 
     wp_enqueue_script(
         'proto-yoast-jsonld',
-        get_stylesheet_directory_uri() . '/assets/editor/proto-yoast-jsonld.js',
+        get_theme_file_uri('assets/editor/proto-yoast-jsonld.js'),
         $deps,
         filemtime($js),
         true
